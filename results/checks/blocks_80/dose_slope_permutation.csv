@@ -1,0 +1,6 @@
+stratum,blocks,slope,p,unit
+built,15,0.1108909113868621,0.006,°C per destroyed-equivalent structure/ha
+tree,14,4.028037715247177,0.431,°C per unit relative NDVI loss
+crop,16,3.9086580844095957,0.37,°C per unit relative NDVI loss
+bare,16,-0.4092478346582273,0.249,°C per destroyed-equivalent structure/ha
+mixed,16,0.5967522589634501,0.025,°C per destroyed-equivalent structure/ha

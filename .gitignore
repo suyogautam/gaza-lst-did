@@ -1,8 +1,11 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-# extracted data: run the scripts in gee/ to produce it
-data/
-# UNOSAT raw files: download them yourself (see README)
+# written when you run the scripts
+data/results/
+scratch/
+figures/
+# UNOSAT damage points: the analysis downloads them (see README)
+data/unosat_points.csv
 *.zip
 *.gdb/
