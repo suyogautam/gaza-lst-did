@@ -24,11 +24,12 @@ W_IN = 5.4                                    # LaTeX text width of the manuscri
 plt.rcParams.update({
     'font.family': 'DejaVu Sans', 'font.size': 8.5, 'axes.titlesize': 9, 'axes.labelsize': 8.5,
     'xtick.labelsize': 8, 'ytick.labelsize': 8, 'legend.fontsize': 8, 'figure.dpi': 100, 'savefig.dpi': 400,
-    'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': '#52514e', 'axes.linewidth': 0.7,
-    'xtick.color': '#52514e', 'ytick.color': '#52514e', 'xtick.major.width': 0.7, 'ytick.major.width': 0.7,
+    'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': '#000000', 'axes.linewidth': 0.7,
+    'xtick.color': '#000000', 'ytick.color': '#000000', 'text.color': '#000000', 'axes.labelcolor': '#000000',
+    'axes.titlecolor': '#000000', 'legend.labelcolor': '#000000', 'xtick.major.width': 0.7, 'ytick.major.width': 0.7,
     'axes.grid': True, 'grid.color': '#e4e3df', 'grid.linewidth': 0.5, 'lines.linewidth': 1.4,
     'axes.titlelocation': 'left', 'axes.titleweight': 'bold', 'legend.frameon': False})
-INK, MUTED = '#0b0b0b', '#52514e'
+INK, MUTED = '#000000', '#52514e'          # INK for all text; MUTED only for thin reference lines
 GAZA_C, CTRL_C = '#eb6834', '#2a78d6'          # Gaza = orange, controls = blue (fixed roles everywhere)
 DRY_C, WET_C = '#eb6834', '#2a78d6'
 STRATA = ['tree', 'built', 'crop', 'mixed', 'bare']
@@ -126,10 +127,10 @@ background(ax)
 ax.imshow(np.ma.masked_invalid(img), extent=full_extent(), cmap=ListedColormap([STRAT_C[s] for s in order]),
           vmin=-0.5, vmax=4.5, interpolation='nearest', zorder=2)
 map_axes(ax, (590, 670), (3439, 3523))
-north_arrow(ax, x=0.06, y=0.84); scale_bar(ax, 20, segments=2)
-ax.text(604, 3468, 'Mediterranean\nSea', fontsize=8.5, color='#4a6f8a', style='italic', ha='center')
-ax.text(657, 3470, 'Israel', fontsize=8.5, color=MUTED, style='italic')
-ax.text(596, 3462, 'Egypt', fontsize=8.5, color=MUTED, style='italic')
+north_arrow(ax, x=0.93, y=0.53); scale_bar(ax, 20, segments=2)
+ax.text(604, 3468, 'Mediterranean\nSea', fontsize=8.5, color=INK, style='italic', ha='center')
+ax.text(657, 3470, 'Israel', fontsize=8.5, color=INK, style='italic')
+ax.text(596, 3462, 'Egypt', fontsize=8.5, color=INK, style='italic')
 ax.text(627, 3484, 'Gaza Strip', fontsize=8.5, color=INK, style='italic', ha='right')
 from scipy.ndimage import distance_transform_edt
 plt.rcParams['hatch.linewidth'] = 0.35
@@ -149,9 +150,28 @@ h = [Patch(facecolor=STRAT_C[s], label=LABEL[s]) for s in order] + \
     [Line2D([], [], color=INK, lw=0.9, label='International boundary'),
      Patch(facecolor='white', edgecolor=MUTED, hatch='////', lw=0.5,
            label='No controls drawn\n(Israel \u2264 7 km, Egypt \u2264 5 km)')]
-ax.legend(handles=h, loc='upper left', bbox_to_anchor=(0.13, 0.995), fontsize=7.5, frameon=True, framealpha=0.95,
-          edgecolor='#d9d8d4', title='Pre-war stratum', title_fontsize=7.5)
-save(fig, 'fig01_strata_map.png')
+ax.legend(handles=h, loc='upper center', bbox_to_anchor=(0.5, -0.11), ncol=4, fontsize=7.5, frameon=False,
+          title='Pre-war stratum', title_fontsize=7.5, columnspacing=1.2, handlelength=1.4)
+
+# locator inset: eastern Mediterranean (Natural Earth 1:50m countries, lon/lat)
+NE = json.load(open(os.path.join(DATA, 'naturalearth', 'ne_50m_admin_0_countries.geojson')))
+axi = ax.inset_axes([0.015, 0.595, 0.36, 0.395])
+axi.set_facecolor(SEA)
+for f in NE['features']:
+    geom = f['geometry']
+    polys = geom['coordinates'] if geom['type'] == 'MultiPolygon' else [geom['coordinates']]
+    for poly in polys:
+        ring = np.array(poly[0])
+        axi.fill(ring[:, 0], ring[:, 1], facecolor=LAND, edgecolor=INK, lw=0.35)
+axi.set_xlim(29.5, 38.5); axi.set_ylim(28.0, 35.6)
+axi.set_aspect(1 / np.cos(np.radians(31.8)))
+axi.set_xticks([]); axi.set_yticks([]); axi.grid(False)
+for sp in axi.spines.values():
+    sp.set_visible(True); sp.set_color(INK); sp.set_linewidth(0.7)
+axi.add_patch(Rectangle((34.15, 31.18), 0.50, 0.46, facecolor='none', edgecolor='#d7191c', lw=1.1, zorder=5))
+for x_, y_, t_ in [(31.0, 29.3, 'Egypt'), (32.6, 33.7, 'Mediterranean\nSea')]:
+    axi.text(x_, y_, t_, fontsize=6.5, color=INK, ha='center', va='center', style='italic')
+save(fig, 'Fig1.png')
 
 # ---------------------------------------------------------------- Fig 2: building damage
 g = AN[AN.gz == 1]
@@ -168,7 +188,7 @@ north_arrow(ax, x=0.08, y=0.86); scale_bar(ax, 10, x0_frac=0.55, y0_frac=0.05)
 cb = fig.colorbar(im, ax=ax, shrink=0.75, pad=0.03, ticks=edges)
 cb.set_label('Destroyed-equivalent structures per ha (Oct 2025)'); cb.ax.tick_params(labelsize=8)
 cb.ax.set_yticklabels(['0.25', '1', '2', '5', '10', '20', '70'])
-save(fig, 'fig02_building_damage_map.png')
+save(fig, 'Fig2.png')
 
 # ---------------------------------------------------------------- Fig 3: inferred treatment month
 ev = g.ev.to_numpy()
@@ -184,7 +204,7 @@ north_arrow(ax, x=0.08, y=0.86); scale_bar(ax, 10, x0_frac=0.55, y0_frac=0.05)
 cb = fig.colorbar(im, ax=ax, shrink=0.75, pad=0.03, ticks=qedges[::2])
 cb.ax.set_yticklabels([f'{MONTHS[int(k)]:%b %Y}' if k < 96 else 'Oct 2026' for k in qedges[::2]], fontsize=8)
 cb.set_label('Inferred treatment month')
-save(fig, 'fig03_treatment_month_map.png')
+save(fig, 'FigS2.png')
 
 # ---------------------------------------------------------------- Fig 4: unadjusted series
 cells_pkl = pd.read_pickle(os.path.join(DATA, 'cells.pkl'))
@@ -229,7 +249,7 @@ for k, s in enumerate(STRATA):
     if (k + 1) % 2 == 0:
         a.set_ylabel('Difference (°C)')
 fig.tight_layout(h_pad=0.8, w_pad=1.0)
-save(fig, 'fig04_unadjusted_series.png')
+save(fig, 'FigS1.png')
 
 # ---------------------------------------------------------------- small-multiple helper
 def grid6(height=6.2):
@@ -261,10 +281,10 @@ for k, s in enumerate(STRATA):
     if k >= 3:
         a.set_xlabel('War-year (0 = Oct 2023–Sep 2024)')
 legend_cell(axs.flat[5], [Line2D([], [], color=BIN_C[q], marker='o', lw=1.0, ms=4,
-                                 label='No damage (none)' if q == 'none' else f'{q} dose quartile')
+                                 label='Below threshold (none)' if q == 'none' else f'{q} dose quartile')
                           for q in ['none', 'Q1', 'Q2', 'Q3', 'Q4']], 'Gaza cells, by damage')
 fig.tight_layout(h_pad=0.9, w_pad=1.0)
-save(fig, 'fig05_event_study.png')
+save(fig, 'Fig4.png')
 
 # ---------------------------------------------------------------- Fig 6: dose-response
 ds = pd.read_csv(os.path.join(RES, 'imputation_dose_season.csv'))
@@ -279,7 +299,7 @@ for k, s in enumerate(STRATA):
     a.set_xticks(range(len(order_b))); a.set_xticklabels([qlab(b) for b in order_b])
     a.axhline(0, color=MUTED, lw=0.6); a.set_ylim(np.floor(ds.lo.min()) - 0.2, np.ceil(ds.hi.max()) + 0.2)
     a.set_title(f'({PANEL[k]}) {LABEL[s]}')
-    a.text(0.03, 0.95, f'slope p = {pm.loc[s].p:.3f}', transform=a.transAxes, va='top', fontsize=7.5, color=MUTED)
+    a.text(0.03, 0.95, f'slope p = {pm.loc[s].p:.3f}', transform=a.transAxes, va='top', fontsize=7.5, color=INK)
     if k % 2 == 0:
         a.set_ylabel('Effect on LST (°C)')
     if k >= 3:
@@ -288,7 +308,7 @@ legend_cell(axs.flat[5], [Line2D([], [], color=DRY_C, marker='o', lw=0, ms=5, la
                           Line2D([], [], color=WET_C, marker='o', lw=0, ms=5, label='Wet season (Nov–Apr)')],
             'Season')
 fig.tight_layout(h_pad=0.9, w_pad=1.0)
-save(fig, 'fig06_dose_response.png')
+save(fig, 'Fig5.png')
 
 # ---------------------------------------------------------------- Fig 7: relative to inferred treatment
 sq = pd.read_csv(os.path.join(RES, 'imputation_since_q.csv'))
@@ -309,7 +329,7 @@ legend_cell(axs.flat[5], [Line2D([], [], color=GAZA_C, marker='o', lw=1.2, ms=4,
                           Patch(facecolor=GAZA_C, alpha=0.2, label='95% block-bootstrap band'),
                           Line2D([], [], color=INK, lw=0.8, ls='--', label='Start of treatment quarter')])
 fig.tight_layout(h_pad=0.9, w_pad=1.0)
-save(fig, 'fig07_since_treatment.png')
+save(fig, 'Fig6.png')
 
 # ---------------------------------------------------------------- Fig 8: seasonality
 mo = pd.read_csv(os.path.join(RES, 'imputation_moy.csv'))
@@ -330,9 +350,9 @@ for k, s in enumerate(STRATA):
 legend_cell(axs.flat[5], [Line2D([], [], color=GAZA_C, lw=1.6, label='Most damaged quartile (Q4)'),
                           Line2D([], [], color=CTRL_C, lw=1.6, label='Undamaged (none)')], 'Gaza cells')
 fig.tight_layout(h_pad=0.9, w_pad=1.0)
-save(fig, 'fig08_seasonality.png')
+save(fig, 'FigS3.png')
 
-# ---------------------------------------------------------------- Fig 9: effect map
+# ---------------------------------------------------------------- Fig 7: (a) effect map, (b) ECOSTRESS vs Landsat
 ce = pd.read_csv(os.path.join(RES, 'cell_effects_dry.csv'))
 ce = ce[ce.gz == 1].copy()
 ce['col'] = np.round((ce.x - GRID['X0']) / GRID['RES'] - 0.5).astype(int)
@@ -340,35 +360,42 @@ ce['row'] = np.round((GRID['Y0'] - ce.y) / GRID['RES'] - 0.5).astype(int)
 img = cell_raster(ce, ce.tau_dry_post)
 lim = 4.0
 cmap = LinearSegmentedColormap.from_list('div', ['#104281', '#3987e5', '#f0efec', '#e34948', '#8f1d1d'])
-fig, ax = plt.subplots(figsize=(W_IN, 5.4))
-background(ax)
-im = ax.imshow(np.ma.masked_invalid(img), extent=full_extent(), cmap=cmap, norm=TwoSlopeNorm(0, -lim, lim),
-               interpolation='nearest', zorder=2)
-map_axes(ax, GAZA_XLIM, GAZA_YLIM)
-north_arrow(ax, x=0.08, y=0.86); scale_bar(ax, 10, x0_frac=0.55, y0_frac=0.05)
-cb = fig.colorbar(im, ax=ax, shrink=0.75, pad=0.03, extend='both')
-cb.set_label('Mean dry-season effect on LST (°C)'); cb.ax.tick_params(labelsize=8)
-save(fig, 'fig09_effect_map.png')
-
-# ---------------------------------------------------------------- Fig 10: ECOSTRESS vs Landsat
 eco = pd.read_csv(os.path.join(RES, 'ecostress_morning_lst.csv'))
 eco.columns = ['stratum', 'dbin'] + list(eco.columns[2:])
 ls = ds[ds.season == 'dry']
 j = eco.merge(ls[['stratum', 'dbin', 'est', 'lo', 'hi']], on=['stratum', 'dbin'], suffixes=('', '_ls'))
-fig, ax = plt.subplots(figsize=(4.2, 4.0))
-for s in STRATA:
-    q = j[j.stratum == s]
-    ax.errorbar(q.est_ls, q.est, xerr=[q.est_ls - q.lo_ls, q.hi_ls - q.est_ls], yerr=[q.est - q.lo, q.hi - q.est],
-                fmt='o', ms=4.5, lw=0.8, color=STRAT_C[s], label=LABEL[s], mec='white', mew=0.5)
+
+fig = plt.figure(figsize=(W_IN, 3.05))
+ax = fig.add_axes([0.075, 0.13, 0.36, 0.80])                 # map
+cax = fig.add_axes([0.445, 0.20, 0.014, 0.62])               # its colour bar
+bx = fig.add_axes([0.62, 0.13, 0.37, 0.80])                  # scatter
+background(ax)
+im = ax.imshow(np.ma.masked_invalid(img), extent=full_extent(), cmap=cmap, norm=TwoSlopeNorm(0, -lim, lim),
+               interpolation='nearest', zorder=2)
+map_axes(ax, GAZA_XLIM, GAZA_YLIM)
+ax.set_xticks([615, 625, 635, 645])
+north_arrow(ax, x=0.10, y=0.82, size=0.08); scale_bar(ax, 10, x0_frac=0.50, y0_frac=0.05)
+cb = fig.colorbar(im, cax=cax, extend='both')
+cb.set_label('Mean dry-season effect on LST (\u00b0C)', fontsize=7.5); cb.ax.tick_params(labelsize=7.5)
+
+for s_ in STRATA:
+    q = j[j.stratum == s_]
+    bx.errorbar(q.est_ls, q.est, xerr=[q.est_ls - q.lo_ls, q.hi_ls - q.est_ls], yerr=[q.est - q.lo, q.hi - q.est],
+                fmt='o', ms=3.8, lw=0.7, color=STRAT_C[s_], label=LABEL[s_], mec='white', mew=0.4)
 lo_, hi_ = -0.8, 5.2
-ax.plot([lo_, hi_], [lo_, hi_], color=MUTED, lw=0.8, ls='--')
-ax.set_xlim(lo_, hi_); ax.set_ylim(lo_, hi_); ax.set_aspect('equal')
-ax.set_xlabel('Landsat effect (°C)'); ax.set_ylabel('ECOSTRESS mid-morning effect (°C)')
+bx.plot([lo_, hi_], [lo_, hi_], color=MUTED, lw=0.8, ls='--')
+bx.set_xlim(lo_, hi_); bx.set_ylim(lo_, hi_); bx.set_aspect('equal')
+bx.set_xlabel('Landsat effect (\u00b0C)'); bx.set_ylabel('ECOSTRESS mid-morning effect (\u00b0C)')
 r_ = np.corrcoef(j.est, j.est_ls)[0, 1]
-ax.text(0.97, 0.03, f'r = {r_:.2f}\nn = {len(j)} stratum–dose bins', transform=ax.transAxes, ha='right',
-        va='bottom', fontsize=8, color=MUTED)
-ax.legend(loc='upper left', fontsize=8)
-save(fig, 'fig10_ecostress_vs_landsat.png')
+bx.text(0.97, 0.03, f'r = {r_:.2f}\nn = {len(j)} stratum\u2013dose bins', transform=bx.transAxes, ha='right',
+        va='bottom', fontsize=7.5, color=INK)
+bx.legend(loc='upper left', fontsize=7, handletextpad=0.3, borderaxespad=0.3)
+fig.canvas.draw()
+pa, pb = ax.get_position(), bx.get_position()
+top = max(pa.y1, pb.y1) + 0.025
+fig.text(pa.x0 - 0.07, top, '(a)', fontsize=9, fontweight='bold', va='bottom')
+fig.text(pb.x0 - 0.07, top, '(b)', fontsize=9, fontweight='bold', va='bottom')
+save(fig, 'Fig7.png')
 
 # ---------------------------------------------------------------- Fig 11: ECOSTRESS mid-morning vs late evening
 em = pd.read_csv(os.path.join(RES, 'ecostress_morning_lst.csv')); en = pd.read_csv(os.path.join(RES, 'ecostress_night_lst.csv'))
@@ -393,7 +420,7 @@ legend_cell(axs.flat[5], [Line2D([], [], color=DRY_C, marker='o', lw=0, ms=5, la
                           Line2D([], [], color=CTRL_C, marker='o', lw=0, ms=5, label='Late evening (21:00–05:00)')],
             'ECOSTRESS window')
 fig.tight_layout(h_pad=0.9, w_pad=1.0)
-save(fig, 'fig11_ecostress_morning_evening.png')
+save(fig, 'FigS4.png')
 
 # ---------------------------------------------------------------- Fig A1: Landsat coverage
 fig, axs = plt.subplots(2, 1, figsize=(W_IN, 4.0), sharex=True)
@@ -404,7 +431,7 @@ axs[1].set_ylabel('Share of Gaza cells'); axs[1].set_title('(b) Gaza cells with 
 for a in axs:
     date_axis(a)
 fig.tight_layout(h_pad=0.8)
-save(fig, 'figA1_landsat_coverage.png')
+save(fig, 'FigS5.png')
 
 # ---------------------------------------------------------------- Fig A2: ECOSTRESS overpasses
 inv = pd.read_csv(os.path.join(DATA, 'ecostress', 'inventory.csv'))
@@ -425,8 +452,8 @@ ax.axvline(pd.Timestamp('2023-10-07'), color=INK, lw=0.8, ls='--')
 ax.set_ylim(0, 24); ax.set_yticks([0, 6, 12, 18, 24]); ax.set_ylabel('Local solar hour')
 ax.set_xlim(pd.Timestamp('2018-10-01'), pd.Timestamp('2026-10-31'))
 bb = dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='none', alpha=0.9)
-ax.text(1.01, 10.25, 'mid-\nmorning', transform=ax.get_yaxis_transform(), fontsize=7.5, color='#a3431c', va='center', ha='left')
-ax.text(1.01, 22.5, 'late\nevening', transform=ax.get_yaxis_transform(), fontsize=7.5, color='#1c5cab', va='center', ha='left')
-ax.text(1.01, 2.5, 'late\nevening', transform=ax.get_yaxis_transform(), fontsize=7.5, color='#1c5cab', va='center', ha='left')
+ax.text(1.01, 10.25, 'mid-\nmorning', transform=ax.get_yaxis_transform(), fontsize=7.5, color=INK, va='center', ha='left')
+ax.text(1.01, 22.5, 'late\nevening', transform=ax.get_yaxis_transform(), fontsize=7.5, color=INK, va='center', ha='left')
+ax.text(1.01, 2.5, 'late\nevening', transform=ax.get_yaxis_transform(), fontsize=7.5, color=INK, va='center', ha='left')
 ax.legend(loc='upper right', fontsize=7.5, bbox_to_anchor=(1.0, 1.18), ncol=2)
-save(fig, 'figA2_ecostress_overpasses.png')
+save(fig, 'FigS6.png')

@@ -72,6 +72,7 @@ Scratch output from the checks goes to `scratch/`, which git ignores.
 | `data/ecostress/inventory.csv` | every ECOSTRESS tile over the region with its time and the share of Gaza that is clear |
 | `data/ecostress/scenes/pass_NNNNN.npz` | per overpass and cell: LST, wide-band emissivity and the share of valid 70 m pixels |
 | `data/aerosol/YYYY_MM.npz` | per 1 km pixel and month: MAIAC AOD (all days and Landsat days), counts, Sentinel-5P aerosol index |
+| `data/naturalearth/ne_50m_admin_0_countries.geojson` | Natural Earth 1:50m country outlines (public domain), used only for the locator inset of figure 1 |
 
 Values in the `.npz` files are int16 with fixed scale factors, described at the top of each `gee/` script. Landsat pixels are masked with QA_PIXEL (fill, dilated cloud, cirrus, cloud, cloud shadow, snow, water), QA_RADSAT and ST_QA ≤ 3 K.
 
@@ -126,6 +127,7 @@ The other robustness, placebo, balance and mechanism results are written to `dat
 - SRTM: Farr et al. (2007), doi:10.1029/2005RG000183
 - FAO GAUL 2015 (Google Earth Engine `FAO/GAUL/2015/level0`)
 - MODIS MAIAC aerosol optical depth (Earth Engine `MODIS/061/MCD19A2_GRANULES`) and Sentinel-5P aerosol index (`COPERNICUS/S5P/OFFL/L3_AER_AI`)
+- Natural Earth 1:50m admin-0 countries (public domain), for the locator inset of figure 1
 - UNITAR–UNOSAT (2025). Gaza Strip Comprehensive Damage Assessment, imagery of 11 October 2025, product 4213
 
 All Earth Engine data were accessed in October 2026.
