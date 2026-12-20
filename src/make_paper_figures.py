@@ -348,7 +348,7 @@ for k, s in enumerate(STRATA):
     if k % 2 == 0:
         a.set_ylabel('Effect on LST (°C)')
 legend_cell(axs.flat[5], [Line2D([], [], color=GAZA_C, lw=1.6, label='Most damaged quartile (Q4)'),
-                          Line2D([], [], color=CTRL_C, lw=1.6, label='Undamaged (none)')], 'Gaza cells')
+                          Line2D([], [], color=CTRL_C, lw=1.6, label='Below threshold (none)')], 'Gaza cells')
 fig.tight_layout(h_pad=0.9, w_pad=1.0)
 save(fig, 'FigS3.png')
 
